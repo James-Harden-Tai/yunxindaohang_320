@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: redbook-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: redbook
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - redbook-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redbook-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - redbook-network
+
+  backend:
+    build: ./backend
+    container_name: redbook-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/redbook?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - redbook-network
+
+  frontend:
+    build: ./frontend
+    container_name: redbook-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - redbook-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  redbook-network:
+    driver: bridge
