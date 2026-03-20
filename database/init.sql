@@ -1,4 +1,4 @@
--- 小红书风格个人媒体平台数据库初始化脚本
+-- 孕心导航风格个人媒体平台数据库初始化脚本
 -- 创建数据库
 CREATE DATABASE IF NOT EXISTS redbook DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS content (
     title VARCHAR(30) NOT NULL COMMENT '内容标题',
     content VARCHAR(500) COMMENT '内容正文',
     tags VARCHAR(100) COMMENT '话题标签，用逗号分隔',
+    category VARCHAR(20) DEFAULT 'recommend' COMMENT '内容分类',
     content_type TINYINT DEFAULT 1 COMMENT '内容类型：1-图文，2-短视频',
     file_url VARCHAR(1000) COMMENT '图片/视频URL，多个用逗号分隔',
     cover_url VARCHAR(255) COMMENT '封面URL',
@@ -75,17 +76,17 @@ CREATE TABLE IF NOT EXISTS search_history (
 -- 插入测试数据
 -- 测试用户（密码都是123456的MD5值）
 INSERT INTO user (phone, password, nickname, intro) VALUES
-('13800138001', 'e10adc3949ba59abbe56e057f20f883e', '小红书达人', '分享生活，记录美好'),
+('13800138001', 'e10adc3949ba59abbe56e057f20f883e', '孕心导航达人', '分享生活，记录美好'),
 ('13800138002', 'e10adc3949ba59abbe56e057f20f883e', '美食博主', '美食探店 | 日常vlog'),
 ('13800138003', 'e10adc3949ba59abbe56e057f20f883e', '旅行家', '走遍世界每个角落');
 
 -- 测试内容
-INSERT INTO content (user_id, title, content, tags, content_type, like_count, collect_count, comment_count) VALUES
-(1, '今日穿搭分享', '今天穿了一件新买的连衣裙，超级好看！', '穿搭,日常', 1, 128, 56, 23),
-(2, '探店｜超好吃的日料店', '这家日料店真的绝了，刺身超级新鲜！', '美食,探店,日料', 1, 256, 128, 45),
-(3, '云南旅行攻略', '去了云南一周，整理了超详细的攻略分享给大家', '旅行,云南,攻略', 1, 512, 256, 89),
-(1, '周末vlog', '记录一下周末的日常～', '日常,vlog', 2, 89, 34, 12),
-(2, '自制蛋糕教程', '超简单的蛋糕制作方法，新手也能学会', '美食,烘焙,教程', 1, 345, 178, 67);
+INSERT INTO content (user_id, title, content, tags, category, content_type, like_count, collect_count, comment_count) VALUES
+(1, '今日穿搭分享', '今天穿了一件新买的连衣裙，超级好看！', '穿搭,日常', 'fashion', 1, 128, 56, 23),
+(2, '探店｜超好吃的日料店', '这家日料店真的绝了，刺身超级新鲜！', '美食,探店,日料', 'food', 1, 256, 128, 45),
+(3, '云南旅行攻略', '去了云南一周，整理了超详细的攻略分享给大家', '旅行,云南,攻略', 'travel', 1, 512, 256, 89),
+(1, '周末vlog', '记录一下周末的日常～', '日常,vlog', 'emotion', 2, 89, 34, 12),
+(2, '自制蛋糕教程', '超简单的蛋糕制作方法，新手也能学会', '美食,烘焙,教程', 'food', 1, 345, 178, 67);
 
 -- 测试互动数据
 INSERT INTO interaction (user_id, content_id, inter_type) VALUES

@@ -5,7 +5,10 @@
         <span class="back-btn" @click="$router.back()">
           <van-icon name="arrow-left" />
         </span>
-        <span class="title">编辑资料</span>
+        <span class="title">
+          <img :src="logoImage" class="title-logo" alt="孕心导航" />
+          编辑资料
+        </span>
         <span class="placeholder"></span>
       </div>
       
@@ -127,6 +130,7 @@ import { showToast, showConfirmDialog, closeToast } from 'vant'
 import { useUserStore } from '../stores/user'
 import api from '../utils/api'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 import { VueCropper } from 'vue-cropper'
 import 'vue-cropper/dist/index.css'
 
@@ -250,7 +254,7 @@ function getBackgroundStyle() {
     }
   }
   return {
-    background: 'linear-gradient(135deg, #ff2442, #ff6b81)'
+    background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-accent))'
   }
 }
 
@@ -291,7 +295,7 @@ async function handleBackgroundSelect(e) {
 <style scoped>
 .edit-profile-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #ff2442 0%, #ff6b81 100%);
+  background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-accent) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -327,13 +331,23 @@ async function handleBackgroundSelect(e) {
 }
 
 .back-btn:hover {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .card-header .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 18px;
   font-weight: 600;
   color: #333;
+}
+
+.title-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
 .placeholder {
@@ -404,7 +418,7 @@ async function handleBackgroundSelect(e) {
   align-items: center;
   gap: 4px;
   margin-top: 12px;
-  color: #ff2442;
+  color: var(--theme-primary);
   font-size: 14px;
 }
 
@@ -436,7 +450,7 @@ async function handleBackgroundSelect(e) {
 }
 
 .form-input:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .form-textarea {
@@ -453,7 +467,7 @@ async function handleBackgroundSelect(e) {
 }
 
 .form-textarea:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .btn-section {
@@ -506,8 +520,8 @@ async function handleBackgroundSelect(e) {
 }
 
 .upload-option:hover {
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
 .upload-option span {
@@ -550,7 +564,7 @@ async function handleBackgroundSelect(e) {
 }
 
 .cropper-header .confirm-btn {
-  color: #ff2442;
+  color: var(--theme-primary);
   font-weight: 500;
 }
 

@@ -35,6 +35,10 @@ public class ContentService {
     
     private static final String VALID_CONTENT_IDS_KEY = "valid_content_ids";
     private static final int PAGE_SIZE = 50;
+        private static final Set<String> VALID_CATEGORIES = Set.of(
+            "recommend", "fashion", "food", "beauty", "movie",
+            "work", "emotion", "home", "game", "travel", "fitness"
+        );
     
     @Transactional
     public Content publish(Long userId, ContentPublishRequest request) {
@@ -43,6 +47,7 @@ public class ContentService {
         content.setTitle(request.getTitle());
         content.setContent(request.getContent());
         content.setTags(request.getTags());
+        content.setCategory(normalizeCategory(request.getCategory()));
         content.setContentType(request.getContentType());
         content.setFileUrl(request.getFileUrl());
         content.setCoverUrl(request.getCoverUrl());
@@ -196,6 +201,7 @@ public class ContentService {
         content.setTitle(request.getTitle());
         content.setContent(request.getContent());
         content.setTags(request.getTags());
+        content.setCategory(normalizeCategory(request.getCategory()));
         content.setFileUrl(request.getFileUrl());
         content.setCoverUrl(request.getCoverUrl());
         if (request.getContentType() != null) {
@@ -206,6 +212,14 @@ public class ContentService {
         clearRedisCache();
         
         return saved;
+    }
+
+    private String normalizeCategory(String category) {
+        if (category == null || category.isBlank()) {
+            return "recommend";
+        }
+        String normalized = category.trim().toLowerCase(Locale.ROOT);
+        return VALID_CATEGORIES.contains(normalized) ? normalized : "recommend";
     }
     
     private ContentDTO convertToDTO(Content content, Long currentUserId) {

@@ -5,7 +5,10 @@
         <span class="back-btn" @click="router.back()">
           <van-icon name="arrow-left" />
         </span>
-        <span class="header-title">笔记详情</span>
+        <div class="header-brand" @click="router.push('/')">
+          <img :src="logoImage" class="header-logo" alt="孕心导航" />
+          <span class="header-title">孕心导航</span>
+        </div>
         <div class="more-wrapper">
           <van-icon name="ellipsis" class="more-btn" @click="showContentMenu = !showContentMenu" />
           <div class="dropdown-menu" v-if="showContentMenu" @click.stop>
@@ -175,7 +178,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { showToast, showImagePreview } from 'vant'
 import { useUserStore } from '../stores/user'
 import api from '../utils/api'
+import { showLoginRequiredToast } from '../utils/auth'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 
 const route = useRoute()
 const router = useRouter()
@@ -213,14 +218,14 @@ const imageList = computed(() => {
 })
 
 const artColors = [
-  ['#ff2442', '#ff6b81'],
-  ['#ff6b35', '#ffb347'],
-  ['#7c4dff', '#b388ff'],
-  ['#00bcd4', '#4dd0e1'],
-  ['#4caf50', '#81c784'],
-  ['#ff4081', '#ff80ab'],
-  ['#3f51b5', '#7986cb'],
-  ['#ff9800', '#ffb74d']
+  ['var(--theme-primary)', 'var(--theme-accent)'],
+  ['#f08fb0', '#fac4d7'],
+  ['#e7a5b8', '#f7d1dd'],
+  ['#d98ca7', '#efbfd0'],
+  ['#f3a8ba', '#ffd5e0'],
+  ['#cf7f9c', '#eeb2c4'],
+  ['#e18ca9', '#f7bfd0'],
+  ['#f2b5c8', '#fde1ea']
 ]
 
 function getArtText(title) {
@@ -310,7 +315,7 @@ async function checkFollowing() {
 
 async function toggleFollow() {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -328,7 +333,7 @@ async function toggleFollow() {
 
 async function toggleLike() {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -346,7 +351,7 @@ async function toggleLike() {
 
 async function toggleCollect() {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -366,7 +371,7 @@ async function submitComment() {
   if (!commentText.value.trim()) return
   
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -411,7 +416,7 @@ function shareContent() {
 async function reportContent() {
   showContentMenu.value = false
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -438,7 +443,7 @@ function openCommentMenu(comment) {
 
 async function reportComment() {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -473,7 +478,7 @@ async function deleteComment(commentId) {
 
 async function toggleCommentLike(comment) {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -565,6 +570,20 @@ onMounted(() => {
   padding: 0 20px;
 }
 
+.header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.header-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .back-btn {
   width: 36px;
   height: 36px;
@@ -580,7 +599,7 @@ onMounted(() => {
 
 .back-btn:hover {
   background: #f5f5f5;
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .header-title {
@@ -604,7 +623,7 @@ onMounted(() => {
 
 .more-btn:hover {
   background: #f5f5f5;
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .more-wrapper {
@@ -836,7 +855,7 @@ onMounted(() => {
 }
 
 .tag:hover {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .content-meta {
@@ -991,7 +1010,7 @@ onMounted(() => {
 }
 
 .comment-actions .action-btn.active {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .comment-more {
@@ -1064,7 +1083,7 @@ onMounted(() => {
 }
 
 .action-item.active {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .action-item .van-icon {

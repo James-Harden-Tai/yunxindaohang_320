@@ -3,7 +3,8 @@
     <header class="header">
       <div class="header-content">
         <div class="logo" @click="router.push('/')">
-          <span class="logo-text">小红书</span>
+          <img :src="logoImage" class="logo-img" alt="孕心导航" />
+          <span class="logo-text">孕心导航</span>
         </div>
         
         <div class="header-title">个人主页</div>
@@ -229,6 +230,19 @@
             </div>
           </div>
           <div class="form-group">
+            <label class="form-label">分类</label>
+            <div class="edit-category-selector">
+              <span
+                v-for="item in categories"
+                :key="`edit-${item.id}`"
+                :class="['edit-category-chip', { active: editForm.category === item.id }]"
+                @click="editForm.category = item.id"
+              >
+                {{ item.name }}
+              </span>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="form-label">媒体内容</label>
             <div class="upload-type-tabs">
               <span :class="['tab-item', { active: editUploadType === 'image' }]" @click="switchEditUploadType('image')">
@@ -285,6 +299,7 @@ import { showToast, showConfirmDialog } from 'vant'
 import { useUserStore } from '../stores/user'
 import api from '../utils/api'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -308,10 +323,25 @@ const editForm = reactive({
   contentId: null,
   title: '',
   content: '',
+  category: 'recommend',
   fileUrl: '',
   coverUrl: '',
   contentType: 1
 })
+
+const categories = [
+  { id: 'recommend', name: '推荐' },
+  { id: 'fashion', name: '穿搭' },
+  { id: 'food', name: '美食' },
+  { id: 'beauty', name: '彩妆' },
+  { id: 'movie', name: '影视' },
+  { id: 'work', name: '职场' },
+  { id: 'emotion', name: '情感' },
+  { id: 'home', name: '家居' },
+  { id: 'game', name: '游戏' },
+  { id: 'travel', name: '旅行' },
+  { id: 'fitness', name: '健身' }
+]
 const editUploadType = ref('image')
 const editImages = ref([])
 const editVideo = reactive({ url: '', status: '' })
@@ -322,7 +352,7 @@ const editModalContent = ref(null)
 const followPopupTitle = computed(() => followType.value === 'following' ? '我的关注' : '我的粉丝')
 
 const artColors = [
-  ['#ff2442', '#ff6b81'],
+  ['var(--theme-primary)', 'var(--theme-accent)'],
   ['#ff6b35', '#ffb347'],
   ['#7c4dff', '#b388ff'],
   ['#00bcd4', '#4dd0e1'],
@@ -431,7 +461,7 @@ function getCoverStyle() {
     }
   }
   return {
-    background: 'linear-gradient(135deg, #ff2442, #ff6b81)'
+    background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-accent))'
   }
 }
 
@@ -439,6 +469,7 @@ function openEditModal(item) {
   editForm.contentId = item.contentId
   editForm.title = item.title
   editForm.content = item.content || ''
+  editForm.category = item.category || 'recommend'
   editForm.fileUrl = item.fileUrl || ''
   editForm.coverUrl = item.coverUrl || ''
   editForm.contentType = item.contentType || 1
@@ -599,6 +630,7 @@ async function handleUpdate() {
   console.log('Sending update request:', {
     title: editForm.title,
     content: editForm.content,
+    category: editForm.category,
     tags: editTags.value.join(','),
     fileUrl,
     coverUrl,
@@ -611,6 +643,7 @@ async function handleUpdate() {
     const res = await api.put(`/api/content/update/${editForm.contentId}`, {
       title: editForm.title,
       content: editForm.content,
+      category: editForm.category,
       tags: editTags.value.join(','),
       fileUrl: fileUrl,
       coverUrl: coverUrl,
@@ -675,6 +708,32 @@ onMounted(() => {
   background: #f5f5f5;
 }
 
+.edit-category-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edit-category-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: #666;
+  font-size: 13px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.edit-category-chip.active {
+  color: var(--theme-primary);
+  background: var(--theme-soft);
+  border-color: var(--theme-border);
+}
+
 .header {
   position: fixed;
   top: 0;
@@ -707,7 +766,7 @@ onMounted(() => {
 .logo-text {
   font-size: 24px;
   font-weight: 700;
-  color: #ff2442;
+  color: var(--theme-primary);
   font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -745,7 +804,7 @@ onMounted(() => {
 
 .cover-image {
   height: 200px;
-  background: linear-gradient(135deg, #ff2442, #ff6b81);
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-accent));
 }
 
 .profile-info-section {
@@ -854,9 +913,9 @@ onMounted(() => {
 }
 
 .tab-item.active {
-  color: #ff2442;
+  color: var(--theme-primary);
   font-weight: 500;
-  border-bottom-color: #ff2442;
+  border-bottom-color: var(--theme-primary);
 }
 
 .tab-count {
@@ -868,8 +927,8 @@ onMounted(() => {
 }
 
 .tab-item.active .tab-count {
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
 .tab-content {
@@ -973,7 +1032,7 @@ onMounted(() => {
 
 .action-btn:hover {
   background: #fff;
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .delete-btn:hover {
@@ -1138,7 +1197,7 @@ onMounted(() => {
 }
 
 .form-input:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .form-textarea {
@@ -1154,7 +1213,7 @@ onMounted(() => {
 }
 
 .form-textarea:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .tags-input {
@@ -1171,8 +1230,8 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
   border-radius: 12px;
   font-size: 12px;
 }
@@ -1213,13 +1272,13 @@ onMounted(() => {
 }
 
 .upload-type-tabs .tab-item:hover {
-  border-color: #ff2442;
-  color: #ff2442;
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
 }
 
 .upload-type-tabs .tab-item.active {
-  background: #ff2442;
-  border-color: #ff2442;
+  background: var(--theme-primary);
+  border-color: var(--theme-primary);
   color: #fff;
 }
 
@@ -1278,8 +1337,8 @@ onMounted(() => {
 }
 
 .upload-add:hover {
-  border-color: #ff2442;
-  color: #ff2442;
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
 }
 
 .upload-add span {

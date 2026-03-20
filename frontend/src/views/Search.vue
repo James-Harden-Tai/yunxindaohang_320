@@ -2,161 +2,197 @@
   <div class="search-page">
     <header class="header">
       <div class="header-content">
-        <div class="logo" @click="router.push('/')">
-          <span class="logo-text">小红书</span>
-        </div>
-        
         <div class="search-box active">
           <van-icon name="search" class="search-icon" />
-          <input 
-            v-model="keyword" 
-            placeholder="搜索最新种草、拔草信息" 
+          <input
+            v-model="keyword"
+            placeholder="搜索最新种草、拔草信息"
             class="search-input"
             @keyup.enter="onSearch"
             ref="searchInput"
           />
           <van-icon v-if="keyword" name="clear" class="clear-icon" @click="clearKeyword" />
         </div>
-        
+
         <div class="header-actions">
           <van-button type="primary" size="small" @click="onSearch">搜索</van-button>
         </div>
       </div>
     </header>
-    
+
     <div class="main-content">
       <aside class="sidebar">
-        <div class="category-list">
-          <div 
-            v-for="cat in categories" 
-            :key="cat.id"
-            :class="['category-item', { active: activeCategory === cat.id }]"
-            @click="activeCategory = cat.id"
+        <div class="sidebar-brand" @click="router.push('/')">
+          <img :src="logoImage" class="sidebar-logo" alt="孕心导航" />
+          <div class="sidebar-brand-text">孕心导航</div>
+        </div>
+
+        <div class="main-nav">
+          <div
+            v-for="tab in mainTabs"
+            :key="tab.id"
+            :class="['main-nav-item', { active: activeMainTab === tab.id }]"
+            @click="changeMainTab(tab.id)"
           >
-            <span class="category-icon">{{ cat.icon }}</span>
-            <span class="category-name">{{ cat.name }}</span>
+            {{ tab.name }}
           </div>
         </div>
       </aside>
-      
+
       <main class="content-area">
-        <div v-if="!hasSearched" class="search-suggest">
-          <div class="suggest-section" v-if="history.length > 0">
-            <div class="section-header">
-              <span class="section-title">搜索历史</span>
-              <van-icon name="delete-o" @click="clearHistory" class="clear-btn" />
-            </div>
-            <div class="history-tags">
-              <span 
-                class="tag" 
-                v-for="item in history" 
-                :key="item"
-                @click="searchByHistory(item)"
-              >
-                {{ item }}
-              </span>
-            </div>
-          </div>
-          
-          <div class="suggest-section">
-            <div class="section-header">
-              <span class="section-title">热门搜索</span>
-            </div>
-            <div class="hot-list">
-              <div 
-                class="hot-item" 
-                v-for="(item, index) in hotSearches" 
-                :key="index"
-                @click="searchByHistory(item)"
-              >
-                <span class="hot-rank" :class="{ top: index < 3 }">{{ index + 1 }}</span>
-                <span class="hot-text">{{ item }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div v-else class="search-results">
-          <div class="result-header">
-            <span class="result-count">找到 {{ results.length }} 条结果</span>
-            <div class="result-tabs">
-              <span :class="['tab-item', { active: sortType === 'relevance' }]" @click="sortType = 'relevance'">综合</span>
-              <span :class="['tab-item', { active: sortType === 'latest' }]" @click="sortType = 'latest'">最新</span>
-              <span :class="['tab-item', { active: sortType === 'hottest' }]" @click="sortType = 'hottest'">最热</span>
-            </div>
-          </div>
-          
-          <div class="waterfall-container" v-if="results.length > 0">
-            <div 
-              class="waterfall-item" 
-              v-for="item in results" 
-              :key="item.contentId"
-              @click="goToDetail(item.contentId)"
+        <template v-if="activeMainTab === 'discover'">
+          <div class="discover-category-bar">
+            <div
+              v-for="cat in categories"
+              :key="cat.id"
+              :class="['category-chip', { active: activeCategory === cat.id }]"
+              @click="changeCategory(cat.id)"
             >
-              <div class="content-card">
-                <div class="cover-wrapper">
-                  <img 
-                    v-if="item.coverUrl || item.fileUrl" 
-                    :src="item.coverUrl || getFirstImage(item.fileUrl)" 
-                    class="content-cover"
-                    @error="handleImageError($event, item)"
-                  />
-                  <div v-else class="content-art-cover">
-                    <div class="art-text" :style="getArtStyle(item)">
-                      {{ getArtText(item.title) }}
-                    </div>
-                  </div>
-                  <div v-if="item.contentType === 2" class="video-badge">
-                    <van-icon name="play-circle-o" />
-                  </div>
+              <span class="category-icon">{{ cat.icon }}</span>
+              <span class="category-name">{{ cat.name }}</span>
+            </div>
+          </div>
+
+          <div v-if="!hasSearched" class="search-suggest">
+            <div class="suggest-section" v-if="history.length > 0">
+              <div class="section-header">
+                <span class="section-title">搜索历史</span>
+                <van-icon name="delete-o" @click="clearHistory" class="clear-btn" />
+              </div>
+              <div class="history-tags">
+                <span class="tag" v-for="item in history" :key="item" @click="searchByHistory(item)">
+                  {{ item }}
+                </span>
+              </div>
+            </div>
+
+            <div class="suggest-section">
+              <div class="section-header">
+                <span class="section-title">热门搜索</span>
+              </div>
+              <div class="hot-list">
+                <div
+                  class="hot-item"
+                  v-for="(item, index) in hotSearches"
+                  :key="index"
+                  @click="searchByHistory(item)"
+                >
+                  <span class="hot-rank" :class="{ top: index < 3 }">{{ index + 1 }}</span>
+                  <span class="hot-text">{{ item }}</span>
                 </div>
-                <div class="content-info">
-                  <div class="content-title">{{ item.title }}</div>
-                  <div class="content-footer">
-                    <div class="content-author">
-                      <img 
-                        :src="item.avatar || defaultAvatar" 
-                        class="author-avatar" 
-                        @error.stop="handleAvatarError"
-                        @click.stop="goToUser(item.userId)"
-                      />
-                      <span class="author-name" @click.stop="goToUser(item.userId)">{{ item.nickname }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="search-results">
+            <div class="result-header">
+              <span class="result-count">找到 {{ sortedResults.length }} 条结果</span>
+              <div class="result-tabs">
+                <span :class="['tab-item', { active: sortType === 'relevance' }]" @click="sortType = 'relevance'">综合</span>
+                <span :class="['tab-item', { active: sortType === 'latest' }]" @click="sortType = 'latest'">最新</span>
+                <span :class="['tab-item', { active: sortType === 'hottest' }]" @click="sortType = 'hottest'">最热</span>
+              </div>
+            </div>
+
+            <div class="waterfall-container" v-if="sortedResults.length > 0">
+              <div
+                class="waterfall-item"
+                v-for="item in sortedResults"
+                :key="item.contentId"
+                @click="goToDetail(item.contentId)"
+              >
+                <div class="content-card">
+                  <div class="cover-wrapper">
+                    <img
+                      v-if="item.coverUrl || item.fileUrl"
+                      :src="item.coverUrl || getFirstImage(item.fileUrl)"
+                      class="content-cover"
+                      @error="handleImageError($event, item)"
+                    />
+                    <div v-else class="content-art-cover">
+                      <div class="art-text" :style="getArtStyle(item)">
+                        {{ getArtText(item.title) }}
+                      </div>
                     </div>
-                    <div class="content-stats">
-                      <span class="stat-item">
-                        <van-icon name="like-o" />
-                        {{ item.likeCount || 0 }}
-                      </span>
+                    <div v-if="item.contentType === 2" class="video-badge">
+                      <van-icon name="play-circle-o" />
+                    </div>
+                  </div>
+                  <div class="content-info">
+                    <div class="content-title">{{ item.title }}</div>
+                    <div class="content-footer">
+                      <div class="content-author">
+                        <img
+                          :src="item.avatar || defaultAvatar"
+                          class="author-avatar"
+                          @error.stop="handleAvatarError"
+                          @click.stop="goToUser(item.userId)"
+                        />
+                        <span class="author-name" @click.stop="goToUser(item.userId)">{{ item.nickname }}</span>
+                      </div>
+                      <div class="content-stats">
+                        <span class="stat-item">
+                          <van-icon name="like-o" />
+                          {{ item.likeCount || 0 }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            <van-empty v-else description="暂无相关内容，换个关键词试试吧~" />
           </div>
-          
-          <van-empty v-else description="暂无相关内容，换个关键词试试吧~" />
-        </div>
+        </template>
+
+        <template v-else-if="activeMainTab === 'search'">
+          <div class="tab-placeholder">
+            <div>
+              <h3>孕心查</h3>
+              <p>功能建设中，敬请期待</p>
+            </div>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="tab-placeholder">
+            <div>
+              <h3>孕心悦</h3>
+              <p>功能建设中，敬请期待</p>
+            </div>
+          </div>
+        </template>
       </main>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { showConfirmDialog } from 'vant'
 import api from '../utils/api'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 
 const router = useRouter()
 const route = useRoute()
+
 const keyword = ref('')
 const history = ref([])
 const results = ref([])
 const hasSearched = ref(false)
 const sortType = ref('relevance')
 const activeCategory = ref('recommend')
+const activeMainTab = ref('discover')
 const searchInput = ref(null)
+
+const mainTabs = [
+  { id: 'discover', name: '发现' },
+  { id: 'search', name: '孕心查' },
+  { id: 'care', name: '孕心悦' }
+]
 
 const categories = [
   { id: 'recommend', name: '推荐', icon: '🔥' },
@@ -172,6 +208,20 @@ const categories = [
   { id: 'fitness', name: '健身', icon: '💪' }
 ]
 
+const categoryKeywordMap = {
+  recommend: '',
+  fashion: '穿搭',
+  food: '美食',
+  beauty: '彩妆',
+  movie: '影视',
+  work: '职场',
+  emotion: '情感',
+  home: '家居',
+  game: '游戏',
+  travel: '旅行',
+  fitness: '健身'
+}
+
 const hotSearches = [
   '春季穿搭',
   '护肤心得',
@@ -184,40 +234,79 @@ const hotSearches = [
 ]
 
 const artColors = [
-  ['#ff2442', '#ff6b81'],
-  ['#ff6b35', '#ffb347'],
-  ['#7c4dff', '#b388ff'],
-  ['#00bcd4', '#4dd0e1'],
-  ['#4caf50', '#81c784'],
-  ['#ff4081', '#ff80ab'],
-  ['#3f51b5', '#7986cb'],
-  ['#ff9800', '#ffb74d']
+  ['var(--theme-primary)', 'var(--theme-accent)'],
+  ['#f08fb0', '#fac4d7'],
+  ['#e7a5b8', '#f7d1dd'],
+  ['#d98ca7', '#efbfd0'],
+  ['#f3a8ba', '#ffd5e0'],
+  ['#cf7f9c', '#eeb2c4'],
+  ['#e18ca9', '#f7bfd0'],
+  ['#f2b5c8', '#fde1ea']
 ]
+
+const sortedResults = computed(() => {
+  const source = [...results.value]
+
+  if (sortType.value === 'latest') {
+    return source.sort((a, b) => {
+      const ta = new Date(a.createdAt || 0).getTime()
+      const tb = new Date(b.createdAt || 0).getTime()
+      return tb - ta
+    })
+  }
+
+  if (sortType.value === 'hottest') {
+    return source.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0))
+  }
+
+  return source
+})
+
+function changeMainTab(tabId) {
+  if (activeMainTab.value === tabId) return
+  activeMainTab.value = tabId
+}
 
 async function loadHistory() {
   try {
     const res = await api.get('/api/search/history')
     if (res.data.code === 200) {
-      history.value = res.data.data
+      history.value = res.data.data || []
     }
   } catch (e) {
     console.error(e)
   }
 }
 
-async function onSearch() {
-  if (!keyword.value.trim()) return
-  
+async function onSearch(customKeyword = '') {
+  const finalKeyword = (customKeyword || keyword.value).trim()
+  if (!finalKeyword) return
+
+  keyword.value = finalKeyword
+
   try {
-    const res = await api.get('/api/search', { params: { keyword: keyword.value } })
+    const res = await api.get('/api/search', { params: { keyword: finalKeyword } })
     if (res.data.code === 200) {
-      results.value = res.data.data
+      results.value = res.data.data || []
       hasSearched.value = true
-      loadHistory()
+      await loadHistory()
     }
   } catch (e) {
     console.error(e)
   }
+}
+
+function changeCategory(categoryId) {
+  if (activeCategory.value === categoryId) return
+  activeCategory.value = categoryId
+
+  const mappedKeyword = categoryKeywordMap[categoryId] || ''
+  if (!mappedKeyword) {
+    clearKeyword()
+    return
+  }
+
+  onSearch(mappedKeyword)
 }
 
 function searchByHistory(item) {
@@ -229,6 +318,8 @@ function clearKeyword() {
   keyword.value = ''
   hasSearched.value = false
   results.value = []
+  sortType.value = 'relevance'
+  activeCategory.value = 'recommend'
 }
 
 async function clearHistory() {
@@ -284,10 +375,12 @@ function getArtStyle(item) {
 
 onMounted(() => {
   loadHistory()
+
   if (route.query.keyword) {
     keyword.value = route.query.keyword
     onSearch()
   }
+
   searchInput.value?.focus()
 })
 </script>
@@ -301,13 +394,13 @@ onMounted(() => {
 .header {
   position: fixed;
   top: 0;
-  left: 0;
+  left: 180px;
   right: 0;
   height: 64px;
   background: #fff;
   border-bottom: 1px solid #f0f0f0;
   z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .header-content {
@@ -317,21 +410,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 0 24px;
-  gap: 32px;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.logo-text {
-  font-size: 24px;
-  font-weight: 700;
-  color: #ff2442;
-  font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  gap: 20px;
 }
 
 .search-box {
@@ -382,59 +461,132 @@ onMounted(() => {
 
 .main-content {
   display: flex;
-  padding-top: 64px;
   min-height: 100vh;
 }
 
 .sidebar {
   position: fixed;
   left: 0;
-  top: 64px;
+  top: 0;
   bottom: 0;
-  width: 200px;
+  width: 180px;
   background: #fff;
   border-right: 1px solid #f0f0f0;
-  padding: 20px 0;
+  padding: 16px 0;
   overflow-y: auto;
 }
 
-.category-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.category-item {
+.sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
+  gap: 10px;
+  margin: 0 12px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--theme-border);
   cursor: pointer;
-  transition: all 0.2s;
-  color: #666;
-  font-size: 15px;
 }
 
-.category-item:hover {
-  background: #f9f9f9;
+.sidebar-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.sidebar-brand-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--theme-primary);
+}
+
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.main-nav-item {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #666;
+  font-size: 15px;
+  transition: all 0.2s;
+}
+
+.main-nav-item:hover {
+  background: #f8f8f8;
   color: #333;
 }
 
-.category-item.active {
-  background: #fff0f3;
-  color: #ff2442;
-  font-weight: 500;
-  border-right: 3px solid #ff2442;
-}
-
-.category-icon {
-  font-size: 18px;
+.main-nav-item.active {
+  background: var(--theme-soft);
+  color: var(--theme-primary);
+  font-weight: 600;
 }
 
 .content-area {
   flex: 1;
-  margin-left: 200px;
-  padding: 24px;
+  margin-left: 180px;
+  margin-top: 64px;
+  padding: 16px;
   padding-bottom: 100px;
+  box-sizing: border-box;
+}
+
+.discover-category-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 0 2px 14px;
+  margin-bottom: 6px;
+  scrollbar-width: none;
+}
+
+.discover-category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.category-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.category-chip:hover {
+  color: #333;
+  background: #f2f2f2;
+}
+
+.category-chip.active {
+  color: var(--theme-primary);
+  background: var(--theme-soft);
+  border-color: var(--theme-border);
+}
+
+.category-icon {
+  font-size: 15px;
+}
+
+.category-name {
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .search-suggest {
@@ -486,8 +638,8 @@ onMounted(() => {
 }
 
 .tag:hover {
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
 .hot-list {
@@ -527,7 +679,7 @@ onMounted(() => {
 }
 
 .hot-rank.top {
-  background: #ff2442;
+  background: var(--theme-primary);
   color: #fff;
 }
 
@@ -573,9 +725,9 @@ onMounted(() => {
 }
 
 .tab-item.active {
-  color: #ff2442;
+  color: var(--theme-primary);
   font-weight: 500;
-  border-bottom-color: #ff2442;
+  border-bottom-color: var(--theme-primary);
 }
 
 .waterfall-container {
@@ -598,7 +750,7 @@ onMounted(() => {
 
 .content-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .cover-wrapper {
@@ -626,7 +778,7 @@ onMounted(() => {
   font-size: 48px;
   font-weight: 700;
   color: #fff;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
   font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: 4px;
   padding: 20px;
@@ -637,7 +789,7 @@ onMounted(() => {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.6);
   color: #fff;
   padding: 4px 8px;
   border-radius: 4px;
@@ -692,7 +844,7 @@ onMounted(() => {
 }
 
 .author-name:hover {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .content-stats {
@@ -709,6 +861,25 @@ onMounted(() => {
   color: #999;
 }
 
+.tab-placeholder {
+  min-height: calc(100vh - 220px);
+  display: grid;
+  place-items: center;
+  color: #8d9094;
+  text-align: center;
+}
+
+.tab-placeholder h3 {
+  margin: 0 0 8px;
+  color: #333;
+  font-size: 24px;
+}
+
+.tab-placeholder p {
+  margin: 0;
+  font-size: 14px;
+}
+
 @media (max-width: 1200px) {
   .waterfall-container {
     column-count: 3;
@@ -719,36 +890,76 @@ onMounted(() => {
   .waterfall-container {
     column-count: 2;
   }
-  
+
   .sidebar {
-    width: 160px;
+    width: 150px;
   }
-  
+
   .content-area {
-    margin-left: 160px;
+    margin-left: 150px;
   }
 }
 
 @media (max-width: 768px) {
-  .sidebar {
+  .header {
+    left: 0;
+  }
+
+  .sidebar-brand {
     display: none;
   }
-  
+
+  .main-content {
+    padding-top: 64px;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: 52px;
+    top: 64px;
+    bottom: auto;
+    border-right: none;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 6px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .main-nav {
+    flex-direction: row;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .main-nav-item {
+    flex: 0 0 auto;
+    height: 36px;
+    border-radius: 999px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
   .content-area {
     margin-left: 0;
+    margin-top: 52px;
   }
-  
+
   .waterfall-container {
     column-count: 2;
   }
-  
+
   .header-content {
     padding: 0 16px;
     gap: 16px;
   }
-  
+
   .search-box {
     max-width: none;
+  }
+
+  .discover-category-bar {
+    padding-bottom: 10px;
+    margin-bottom: 4px;
   }
 }
 </style>

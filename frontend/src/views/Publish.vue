@@ -3,7 +3,8 @@
     <header class="header">
       <div class="header-content">
         <div class="logo" @click="router.push('/')">
-          <span class="logo-text">小红书</span>
+          <img :src="logoImage" class="logo-img" alt="孕心导航" />
+          <span class="logo-text">孕心导航</span>
         </div>
         
         <div class="header-title">发布笔记</div>
@@ -76,6 +77,23 @@
                 />
               </div>
               <p class="form-hint">最多添加5个标签，每个标签最多10个字</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-text">分类</span>
+                <span class="label-required">*</span>
+              </label>
+              <div class="category-selector">
+                <span
+                  v-for="item in categories"
+                  :key="item.id"
+                  :class="['category-chip', { active: form.category === item.id }]"
+                  @click="form.category = item.id"
+                >
+                  {{ item.name }}
+                </span>
+              </div>
             </div>
             
             <div class="form-group">
@@ -191,6 +209,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import api from '../utils/api'
+import logoImage from '../assets/logo.jpg'
 
 const router = useRouter()
 const loading = ref(false)
@@ -205,10 +224,25 @@ const form = reactive({
   title: '',
   content: '',
   tags: '',
+  category: 'recommend',
   contentType: 1,
   fileUrl: '',
   coverUrl: ''
 })
+
+const categories = [
+  { id: 'recommend', name: '推荐' },
+  { id: 'fashion', name: '穿搭' },
+  { id: 'food', name: '美食' },
+  { id: 'beauty', name: '彩妆' },
+  { id: 'movie', name: '影视' },
+  { id: 'work', name: '职场' },
+  { id: 'emotion', name: '情感' },
+  { id: 'home', name: '家居' },
+  { id: 'game', name: '游戏' },
+  { id: 'travel', name: '旅行' },
+  { id: 'fitness', name: '健身' }
+]
 
 function addTag() {
   if (!tagInput.value.trim()) return
@@ -335,6 +369,7 @@ async function onSubmit() {
       title: form.title,
       content: form.content,
       tags: tags.value.join(','),
+      category: form.category,
       contentType: form.contentType,
       fileUrl: form.contentType === 1 
         ? uploadedImages.map(f => f.url).join(',')
@@ -398,7 +433,7 @@ async function onSubmit() {
 .logo-text {
   font-size: 24px;
   font-weight: 700;
-  color: #ff2442;
+  color: var(--theme-primary);
   font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -460,6 +495,32 @@ async function onSubmit() {
   position: relative;
 }
 
+.category-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: #666;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+
+.category-chip.active {
+  color: var(--theme-primary);
+  background: var(--theme-soft);
+  border-color: var(--theme-border);
+}
+
 .form-label {
   display: flex;
   align-items: center;
@@ -474,7 +535,7 @@ async function onSubmit() {
 }
 
 .label-required {
-  color: #ff2442;
+  color: var(--theme-primary);
 }
 
 .form-input {
@@ -489,7 +550,7 @@ async function onSubmit() {
 }
 
 .form-input:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
   box-shadow: 0 0 0 2px rgba(255, 36, 66, 0.1);
 }
 
@@ -512,7 +573,7 @@ async function onSubmit() {
 }
 
 .form-textarea:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
   box-shadow: 0 0 0 2px rgba(255, 36, 66, 0.1);
 }
 
@@ -551,8 +612,8 @@ async function onSubmit() {
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
   border-radius: 16px;
   font-size: 14px;
 }
@@ -572,7 +633,7 @@ async function onSubmit() {
 }
 
 .tag-input:focus {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .type-selector {
@@ -595,14 +656,14 @@ async function onSubmit() {
 }
 
 .type-item:hover {
-  border-color: #ff2442;
-  color: #ff2442;
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
 }
 
 .type-item.active {
-  border-color: #ff2442;
-  background: #fff0f3;
-  color: #ff2442;
+  border-color: var(--theme-primary);
+  background: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
 .type-item span {
@@ -682,7 +743,7 @@ async function onSubmit() {
 }
 
 .upload-add:hover {
-  border-color: #ff2442;
+  border-color: var(--theme-primary);
 }
 
 .upload-add span {

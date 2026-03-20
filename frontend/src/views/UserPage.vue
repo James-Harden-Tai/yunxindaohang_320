@@ -1,6 +1,13 @@
 <template>
   <div class="user-page">
-    <van-nav-bar title="用户主页" left-arrow @click-left="$router.back()" fixed placeholder />
+    <van-nav-bar left-arrow @click-left="$router.back()" fixed placeholder>
+      <template #title>
+        <div class="nav-brand" @click="router.push('/')">
+          <img :src="logoImage" class="nav-logo" alt="孕心导航" />
+          <span>孕心导航</span>
+        </div>
+      </template>
+    </van-nav-bar>
     
     <div class="user-container" v-if="user">
       <div class="user-card">
@@ -61,7 +68,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { useUserStore } from '../stores/user'
 import api from '../utils/api'
+import { showLoginRequiredToast } from '../utils/auth'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 
 const route = useRoute()
 const router = useRouter()
@@ -120,7 +129,7 @@ async function loadFollowData() {
 
 async function toggleFollow() {
   if (!userStore.isLoggedIn) {
-    showToast('请先登录')
+    showLoginRequiredToast()
     router.push('/login')
     return
   }
@@ -167,6 +176,26 @@ onMounted(() => {
 .user-page {
   min-height: 100vh;
   background: #f5f5f5;
+}
+
+:deep(.van-nav-bar__title) {
+  max-width: 70%;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
 .user-container {

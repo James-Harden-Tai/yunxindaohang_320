@@ -3,7 +3,8 @@
     <header class="header">
       <div class="header-content">
         <div class="logo" @click="router.push('/')">
-          <span class="logo-text">小红书</span>
+          <img :src="logoImage" class="logo-img" alt="孕心导航" />
+          <span class="logo-text">孕心导航</span>
         </div>
         
         <div class="header-title">消息</div>
@@ -81,6 +82,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import defaultAvatar from '../assets/default-avatar.svg'
+import logoImage from '../assets/logo.jpg'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -203,7 +205,7 @@ function formatTime(time) {
 .logo-text {
   font-size: 24px;
   font-weight: 700;
-  color: #ff2442;
+  color: var(--theme-primary);
   font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -287,10 +289,10 @@ function formatTime(time) {
 }
 
 .category-item.active {
-  background: #fff0f3;
-  color: #ff2442;
+  background: var(--theme-soft);
+  color: var(--theme-primary);
   font-weight: 500;
-  border-right: 3px solid #ff2442;
+  border-right: 3px solid var(--theme-primary);
 }
 
 .category-icon {
@@ -302,7 +304,7 @@ function formatTime(time) {
 }
 
 .category-badge {
-  background: #ff2442;
+  background: var(--theme-primary);
   color: #fff;
   font-size: 12px;
   padding: 2px 8px;
@@ -361,7 +363,7 @@ function formatTime(time) {
 }
 
 .message-item.unread {
-  background: #fff0f3;
+  background: var(--theme-soft);
 }
 
 .message-item.unread:hover {

@@ -1,7 +1,7 @@
 <template>
   <div class="app-container" :class="{ 'is-mobile': isMobile }">
     <router-view />
-    <van-tabbar v-if="showTabbar && isMobile" route active-color="#ff2442">
+    <van-tabbar v-if="showTabbar && isMobile" route active-color="var(--theme-primary)">
       <van-tabbar-item to="/" icon="home-o">发现</van-tabbar-item>
       <van-tabbar-item to="/search" icon="search">搜索</van-tabbar-item>
       <van-tabbar-item to="/publish" icon="plus">发布</van-tabbar-item>

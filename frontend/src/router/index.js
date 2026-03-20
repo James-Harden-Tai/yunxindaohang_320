@@ -70,7 +70,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - 小红书` : '小红书'
+  document.title = to.meta.title ? `${to.meta.title} - 孕心导航` : '孕心导航'
   
   if (to.meta.requiresAuth) {
     const userStore = useUserStore()

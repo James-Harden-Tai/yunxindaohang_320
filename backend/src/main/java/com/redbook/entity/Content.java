@@ -55,9 +55,8 @@ public class Content {
     @PrePersist
     protected void onCreate() {
         createTime = LocalDateTime.now();
-        if (category == null || category.isEmpty()) {
-            String[] categories = {"recommend", "fashion", "food", "beauty", "movie", "work", "emotion", "home", "game", "travel", "fitness"};
-            category = categories[new java.util.Random().nextInt(categories.length)];
+        if (category == null || category.isBlank()) {
+            category = "recommend";
         }
     }
 }

@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useUserStore } from '../stores/user'
 import { showToast } from 'vant'
 import router from '../router'
+import { showLoginRequiredToast } from './auth'
 
 const api = axios.create({
   baseURL: '',
@@ -30,7 +31,7 @@ api.interceptors.response.use(
       if (error.response.status === 401) {
         const userStore = useUserStore()
         userStore.logout()
-        showToast('请先登录')
+        showLoginRequiredToast()
         router.push('/login')
       } else if (error.response.data && error.response.data.message) {
         showToast(error.response.data.message)
